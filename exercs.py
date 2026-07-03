@@ -283,12 +283,12 @@ def sistema_bancario():
                 print("--- Contas disponíveis ------------------------------------------")
                 for conta in contas:
                     print(f"{conta["nome"]} \tNúmero: {conta["numero"]}")
-                sair = input()
+                input()
             case 0:
                 break
             case _:
                 print("Insira uma escolha válida!")
     print("< < Volte sempre ! > >")
 
-    
-sistema_bancario()
+if __name__ == "__main__":
+    sistema_bancario()
