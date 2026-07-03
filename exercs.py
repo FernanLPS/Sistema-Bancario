@@ -138,30 +138,33 @@ def sistema_bancario():
                             while True:
                                 resp = input(f"Conta encontrada: {conta["nome"]}, deseja sacar? [S/N]: ").strip()[0]
                                 if resp.upper() == "S":
-                                    while True:
-                                        quantia = input("Quanto você quer sacar? ").replace("-", "")
+                                    if int(conta["saldo"]) == 0: # caso a conta não tenha nenhum valor para sacar
+                                        print("Essa conta possui nenhum saldo restante")
+                                    else:
+                                        while True:
+                                            quantia = input("Quanto você quer sacar? ").replace("-", "")
 
-                                        try:
-                                            quantia = float(quantia)
-                                        except ValueError:
-                                            print("Insira uma quantia válida!")
-                                            continue
+                                            try:
+                                                quantia = float(quantia)
+                                            except ValueError:
+                                                print("Insira uma quantia válida!")
+                                                continue
 
-                                        saldo = float(conta["saldo"])
+                                            saldo = float(conta["saldo"])
 
-                                        if quantia > saldo:
-                                            print("Quantia acima do limite!")
-                                            continue
-                                        else:
-                                            saldo -= quantia
-                                            conta["saldo"] = saldo
+                                            if quantia > saldo:
+                                                print("Quantia acima do limite!")
+                                                continue
+                                            else:
+                                                saldo -= quantia
+                                                conta["saldo"] = saldo
 
-                                            with open("contas.json", "w", encoding="utf-8") as file:
-                                                json.dump(contas, file, indent=4, ensure_ascii=False)
+                                                with open("contas.json", "w", encoding="utf-8") as file:
+                                                    json.dump(contas, file, indent=4, ensure_ascii=False)
 
-                                            print("Saque adquirido com sucesso!")
-                                            print(f"{conta["nome"]} -{quantia}")
-                                        break   
+                                                print("Saque adquirido com sucesso!")
+                                                print(f"{conta["nome"]} -{quantia}")
+                                            break   
                                 elif resp.upper() == "N":
                                     print("Saque cancelado")
                                     break
@@ -171,9 +174,88 @@ def sistema_bancario():
                                 break
                     if not saque_encontrado:
                         print("Conta não encontrada")
-
             case 4:
-                pass
+                while True:
+                    origem_encontrada = False
+                    origem = input("Número da conta de origem [N para voltar]: ")
+
+                    if origem.strip().upper() == "N":
+                        break
+
+                    try:
+                        origem = int(origem)
+                    except ValueError:
+                        print("Insira um número válido")
+                        continue
+                    
+                    for conta_origem in contas:
+                        if origem == conta_origem["numero"]:
+                            origem_encontrada = True
+                            while True:
+                                destino_encontrada = False
+
+                                print(f"Conta de origem encontrada: {conta_origem["nome"]}")
+                                print("Encontrou a errada? Digite C !")
+
+                                destino = input("Número da conta de destino [C para cancelar]: ")
+
+                                if destino.upper().strip() == "C":
+                                    break
+
+                                try:
+                                    destino = int(destino)
+                                except ValueError:
+                                    print("Insira um número válido")
+                                    continue
+
+                                if destino == conta_origem["numero"]:
+                                    print("Você já escolheu esta conta para ser a transferência de origem!")
+                                    continue
+
+                                for conta_destino in contas:
+                                    if conta_destino["numero"] == destino:
+                                        destino_encontrada = True
+                                        print(f"Conta encontrada: {conta_destino["nome"]}")
+                                        concordar = input("Deseja continuar? [S/N]: ").strip().upper()[0]
+                                        if concordar == "S":
+                                            while True:
+                                                valor = input(f"Valor para ser transferido de {conta_origem["nome"]} para {conta_destino["nome"]}: ")
+
+                                                try:
+                                                    valor = float(valor)
+                                                except ValueError:
+                                                    print("Insira um valor válido")
+                                                    continue
+
+                                                if valor > conta_origem["saldo"]:
+                                                    print("Valor acima do saldo da conta de origem!")
+                                                elif valor < 0:
+                                                    print("Acrescente um valor válido!")
+                                                else:
+                                                    quantia = f"{valor:.2f}".replace(".", ",")
+
+                                                    conta_origem["saldo"] -= valor
+                                                    conta_destino["saldo"] += valor
+
+                                                    print(f"Transferência de R${quantia} bem sucedida!")
+                                                    print(f"{conta_origem["nome"]} -{valor}")
+                                                    print(f"{conta_destino["nome"]} +{valor}")
+
+                                                    with open("contas.json", "w", encoding="utf-8") as file:
+                                                        json.dump(contas, file, ensure_ascii=False, indent=4)
+
+                                                    break
+                                        elif concordar == "N":
+                                            break
+                                        elif concordar not in "SN":
+                                            print("Escolha inválida")
+
+                                if not destino_encontrada:
+                                    print("Conta de destino não encontrada")
+
+                    if not origem_encontrada:
+                        print("Conta de origem não encontrada")
+
             case 5:
                 while True:
                     consulta_encontrada = False
