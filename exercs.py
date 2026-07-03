@@ -20,6 +20,7 @@ def sistema_bancario():
             5 - Consultar saldo
             6 - Listar contas
             0 - Sair""")
+        print(contas)
 
         escolha = input(">>> ")
 
@@ -68,7 +69,50 @@ def sistema_bancario():
                         json.dump(contas, file, ensure_ascii=False , indent=4)
                     print("Conta registrada com sucesso!")
             case 2:
-                pass
+                while True:
+                    conta_encontrada = False
+
+                    deposito = input("Diga o número da conta para depositar uma quantia [N para voltar]: ")
+
+                    if deposito.upper() == "N":
+                        break
+
+                    try:
+                        deposito = int(deposito)
+                    except ValueError:
+                        print("Escolha um número")
+                        continue
+
+                    for conta in contas:
+                        if deposito == conta["numero"]:
+                            conta_encontrada = True
+                            while conta_encontrada:
+                                confirmar = input(f"Conta encontrada! Nome: {conta["nome"]}, deseja depositar? [S/N]: ")[0].strip()
+                                if confirmar.upper() == "S":
+                                    while True:
+                                        saldo_novo = input("Valor a ser depositado: ")
+                                        try:
+                                            saldo_novo = float(saldo_novo)
+                                        except ValueError:
+                                            print("Insira uma quantia válida")
+                                            continue
+
+                                        conta["saldo"] += saldo_novo
+                                        print("Quantia depositada com sucesso!")
+                                        print(f"+{saldo_novo}")
+                                        break
+                                elif confirmar.upper() == "N":
+                                    print("Depósito cancelado")
+                                    break
+                                elif confirmar.upper() not in "SN":
+                                    print("Escolha inválida!")
+                                break
+                    if not conta_encontrada:
+                        print("Conta não encontrada")
+
+                    with open("contas.json", "w", encoding="utf-8") as file:
+                        json.dump(contas, file, ensure_ascii=True, indent=4)
+
             case 3:
                 pass
             case 4:
@@ -78,9 +122,10 @@ def sistema_bancario():
             case 6:
                 pass
             case 0:
-                pass
+                break
             case _:
-                pass
+                print("Insira uma escolha válida!")
+    print("< < Volte sempre ! > >")
 
     
 sistema_bancario()
