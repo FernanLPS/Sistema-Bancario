@@ -35,9 +35,7 @@ def sistema_bancario():
             case 5:
                 main.consultar_saldo(contas)
             case 6:
-                print(contas)
                 main.listar_contas(contas)
-                print(contas)
             case 0:
                 break
             case _:
